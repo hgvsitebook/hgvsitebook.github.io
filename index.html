@@ -47,18 +47,29 @@ footer{padding:13px 0 17px;border-top:1px solid var(--border);font-size:11px;col
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="19" height="19" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
       Download for Android
     </a>
-    <p class="meta">Official APK · Latest version</p>
+    <p class="meta" id="apk-version">Official APK · Latest version</p>
     <section class="panel" aria-labelledby="included">
       <h2 id="included">All your site details in one place</h2>
       <ul>
-        <li>Arrival points, full addresses and opening times</li>
-        <li>Site notes, photos and induction expiry dates</li>
-        <li>Share businesses and back up your saved records</li>
+        <li><span><strong>Add a business.</strong> Save the company, site name, full address and arrival point.</span></li>
+        <li><span><strong>Find a site fast.</strong> Browse your saved businesses A–Z, by category or by company.</span></li>
+        <li><span><strong>Check before you go.</strong> See opening and closing times and the last-on-weighbridge time.</span></li>
+        <li><span><strong>Keep site information handy.</strong> Open directions, save notes and photos, and track induction expiry dates.</span></li>
+        <li><span><strong>Share and back up.</strong> Send one or several businesses to other drivers and back up your own records.</span></li>
       </ul>
     </section>
     <p class="update"><strong>Already installed?</strong> Install the update over your current app. Don’t uninstall it first.</p>
   </main>
   <footer>HGV Site Book · Official Android download</footer>
 </div>
+<script>
+fetch('https://api.github.com/repos/hgvsitebook/downloads/releases/latest', {credentials: 'omit'})
+  .then(r => r.ok ? r.json() : null)
+  .then(release => {
+    if (!release || !Array.isArray(release.assets) || !release.assets.some(a => a.name === 'HGV_Site_Book.apk')) return;
+    const version = String(release.name || release.tag_name || '').replace(/^HGV Site Book */i, '').trim();
+    if (version && version.length < 50) document.getElementById('apk-version').textContent = 'Official APK · ' + version;
+  }).catch(() => {});
+</script>
 </body>
 </html>
