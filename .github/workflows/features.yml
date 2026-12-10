@@ -33,9 +33,12 @@ jobs:
                   <li><span><strong>Share and back up.</strong> Send one or several businesses to other drivers and back up your own records.</span></li>
                 </ul>
               </section>'''
-          s,n=re.subn(r'    <section class="panel" aria-labelledby="included">[sS]*?    </section>',lambda m:panel,s)
+          s,n=re.subn(r'    <section class="panel" aria-labelledby="included">.*?    </section>',lambda m:panel,s,flags=re.S)
           assert n==1 and s.count('https://github.com/hgvsitebook/downloads/releases/latest/download/HGV_Site_Book.apk')==1
-          p.write_text(s)
+          s=s.replace('<p class="meta">Official APK · Latest version</p>','<p class="meta" id="apk-version">Official APK · Latest version</p>')
+          script="<script>\nfetch('https://api.github.com/repos/hgvsitebook/downloads/releases/latest', {credentials: 'omit'})\n  .then(r => r.ok ? r.json() : null)\n  .then(release => {\n    if (!release || !Array.isArray(release.assets) || !release.assets.some(a => a.name === 'HGV_Site_Book.apk')) return;\n    const version = String(release.name || release.tag_name || '').replace(/^HGV Site Book */i, '').trim();\n    if (version && version.length < 50) document.getElementById('apk-version').textContent = 'Official APK · ' + version;\n  }).catch(() => {});\n</script>"
+          assert s.count('</body>')==1 and 'id="apk-version"' in s
+          p.write_text(s.replace('</body>',script+chr(10)+'</body>'))
           PY
           git config user.name "HGV Site Book"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
