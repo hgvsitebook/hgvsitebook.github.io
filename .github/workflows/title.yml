@@ -1,0 +1,27 @@
+name: Set website title
+on:
+  push:
+    branches: [temporary-page-title]
+permissions:
+  contents: write
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Save the exact title as HGV Site Book
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = hgvsitebook/hgvsitebook.github.io
+          gh auth setup-git --hostname github.com
+          work="$(mktemp -d)"
+          git clone --depth 1 --branch website "https://github.com/$GITHUB_REPOSITORY.git" "$work/site"
+          cd "$work/site"
+          sed -i 's#<title>HGV Site Book | Download for Android</title>#<title>HGV Site Book</title>#' index.html
+          grep -Fq "<title>HGV Site Book</title>" index.html
+          git config user.name "HGV Site Book"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Set HGV Site Book page title"
+          git push origin website
