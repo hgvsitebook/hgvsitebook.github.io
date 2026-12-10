@@ -1,0 +1,44 @@
+name: Apply branded page feature copy
+on:
+  push:
+    branches: [temporary-feature-copy]
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update just the website description
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = hgvsitebook/hgvsitebook.github.io
+          gh auth setup-git --hostname github.com
+          work="$(mktemp -d)"
+          git clone --depth 1 --branch website "https://github.com/$GITHUB_REPOSITORY.git" "$work/site"
+          cd "$work/site"
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('index.html')
+          s=p.read_text()
+          panel='''    <section class="panel" aria-labelledby="included">
+                <h2 id="included">All your site details in one place</h2>
+                <ul>
+                  <li><span><strong>Add a business.</strong> Save the company, site name, full address and arrival point.</span></li>
+                  <li><span><strong>Find a site fast.</strong> Browse your saved businesses A–Z, by category or by company.</span></li>
+                  <li><span><strong>Check before you go.</strong> See opening and closing times and the last-on-weighbridge time.</span></li>
+                  <li><span><strong>Keep site information handy.</strong> Open directions, save notes and photos, and track induction expiry dates.</span></li>
+                  <li><span><strong>Share and back up.</strong> Send one or several businesses to other drivers and back up your own records.</span></li>
+                </ul>
+              </section>'''
+          s,n=re.subn(r'    <section class="panel" aria-labelledby="included">[sS]*?    </section>',lambda m:panel,s)
+          assert n==1 and s.count('https://github.com/hgvsitebook/downloads/releases/latest/download/HGV_Site_Book.apk')==1
+          p.write_text(s)
+          PY
+          git config user.name "HGV Site Book"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Clarify what drivers can do with HGV Site Book"
+          git push origin website
